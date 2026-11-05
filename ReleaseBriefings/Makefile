@@ -66,9 +66,12 @@ kk-release-51:
 
 release-52:
 	latexmk release-52
-  
+
 kk-release-52:
 	pdflatex kk-release-52
+
+kk-release-53:
+	pdflatex kk-release-53
 
 clean:
 	latexmk -c

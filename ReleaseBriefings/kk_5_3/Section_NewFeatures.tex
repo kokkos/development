@@ -1,0 +1,30 @@
+\begin{frame}[fragile]
+
+  {\Huge New Features}
+
+  \vspace{10pt}
+
+\end{frame}
+
+\begin{frame}[fragile]{New Features: LAPACK}
+  Adding support for LU decomposition with the following kernels:
+  \begin{itemize}
+  \item {\ttfamily KokkosLapack::getrf}
+  \item {\ttfamily KokkosLapack::getrs}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{New Features: Batched Dense}
+  New kernels:
+  \begin{itemize}
+  \item Implement batched spr [\#3282](https://github.com/kokkos/kokkos-kernels/pull/3282)
+  \item Implement batched symv [\#3272](https://github.com/kokkos/kokkos-kernels/pull/3272)
+  \item Add batched syrk [\#3255](https://github.com/kokkos/kokkos-kernels/pull/3255)
+  \end{itemize}
+  New variants:
+  \begin{itemize}
+  \item Implement right-transpose SerialApplyQ [\#3274](https://github.com/kokkos/kokkos-kernels/pull/3274)
+  \item Add genuine l1 norm [\#3150](https://github.com/kokkos/kokkos-kernels/pull/3150)
+  \item Add genuine linf norm [\#3217](https://github.com/kokkos/kokkos-kernels/pull/3217)
+  \end{itemize}
+\end{frame}
