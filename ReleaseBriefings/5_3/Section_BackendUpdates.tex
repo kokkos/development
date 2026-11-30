@@ -71,6 +71,47 @@
 
 %==========================================================================
 
+\begin{frame}[fragile]{MDRangePolicy reductions}
+  Larger reduction grid on CUDA and HIP cuts run time by 22 -- 65 \% for small kernel
+  \begin{code}[keywords={parallel_reduce, KOKKOS_LAMBDA}]
+    double sum;
+    Kokkos::parallel_reduce(md_policy,
+      KOKKOS_LAMBDA(int i, int j, double& res) {
+        res += view_a(i, j);
+      }, sum);
+  \end{code}
+
+  \vspace{5pt}
+  Benchmark results with CUDA 12.8 and HIP 7.2
+  \vspace{5pt}
+  \begin{columns}[T]
+    \newcommand{\gain}[1]{$-#1$\,\%}
+    \renewcommand{\arraystretch}{1.15}
+    \column{0.55\textwidth}
+      \begin{tabular}{|l|c|c|c|}
+        \hline
+        Dim (\texttt{fp64}) & \textbf{H100} & \textbf{MI300A} & \textbf{MI250X} \\
+        \hline
+        1D $16384^{2}$ & \gain{65} & \gain{55} & \gain{35} \\
+        2D $16384^{2}$ & \gain{48} & \gain{61} & \gain{44} \\
+        3D $640^{3}$   & \gain{47} & \gain{56} & \gain{22} \\
+        \hline
+      \end{tabular}
+    \column{0.45\textwidth}
+      \begin{tabular}{|l|c|}
+        \hline
+        GPU & Geo.\ mean (\texttt{fp32}, \texttt{fp64}) \\
+        \hline
+        \textbf{H100}   & \gain{57} \textcolor{SandiaGray}{($\sim 2.3\times$)} \\
+        \textbf{MI300A} & \gain{63} \textcolor{SandiaGray}{($\sim 2.7\times$)} \\
+        \textbf{MI250X} & \gain{45} \textcolor{SandiaGray}{($\sim 1.8\times$)} \\
+        \hline
+      \end{tabular}
+  \end{columns}
+\end{frame}
+
+%==========================================================================
+
 \begin{frame}[fragile]
 
   {\Huge SYCL}
