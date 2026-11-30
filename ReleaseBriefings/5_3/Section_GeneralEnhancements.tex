@@ -22,9 +22,9 @@
       \item[] Previously, \texttt{View::size\_type} was derived from \texttt{View::memory\_space::size\_type}
     \end{itemize}
     \vfill
-    \item \texttt{full\_extent} is now officially supported as subview slice parameter
+    \item \texttt{Kokkos::full\_extent} is now officially supported as subview slice parameter
     \begin{itemize}
-      \item[] Equivalent to \texttt{ALL}
+      \item[] Equivalent to \texttt{Kokkos::ALL}
     \end{itemize}
     \vfill
     \item \texttt{DualView} now supports \texttt{mdspan}-style template arguments
@@ -45,7 +45,10 @@ check_cxx_symbol_exists(
   KOKKOS_CORE_HAS_[B]HALF_T)     # Result variable
       \end{code}
     \vfill
-    \item Allow using \texttt{std:float16\_t} and \texttt{std::bfloat16\_t} in \texttt{Kokkos::Experimental::[b]half\_t}
+    \item Allow using \texttt{std:float16\_t} and \texttt{std::bfloat16\_t} in \texttt{Kokkos::Experimental::[b]half\_t} 
+    \begin{itemize}
+      \item[] Only if configured with C++23 and if the compiler supports it
+    \end{itemize}
     \vfill
     \item Now providing \texttt{std::common\_type} specializations for half-precision types
     \begin{itemize}
@@ -74,7 +77,7 @@ auto p1 = Kokkos::get<1>(kokkos_pair);
     \item Added CTAD for \texttt{Kokkos::pair} from \texttt{std::pair}
     \begin{code}[keywords={template,pair}]
 template <class T1, class T2>
-pair(const std::pair<T1, T2>&) -> pair<T1, T2>;
+Kokkos::pair(const std::pair<T1, T2>&) -> Kokkos::pair<T1, T2>;
     \end{code}
   \end{itemize}
 \end{frame}
@@ -88,7 +91,7 @@ pair(const std::pair<T1, T2>&) -> pair<T1, T2>;
       \item[] Much lighter weight than \texttt{Kokkos\_Core.hpp}, useful for translation units that don't need more functionality than provided in these headers
     \end{itemize}
     \vfill
-    \item \texttt{push\_finalize\_hook} is now thread-safe
+    \item \texttt{Kokkos::push\_finalize\_hook} is now thread-safe
     \begin{itemize}
       \item[] Can be called concurrently from multiple threads without additional synchronization.
     \end{itemize}
@@ -96,6 +99,45 @@ pair(const std::pair<T1, T2>&) -> pair<T1, T2>;
     \item Added C++20 modules support for \texttt{Kokkos::Experimental::Graph}
     \begin{itemize}
       \item[] \texttt{import kokkos.graph}
+    \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{General Enhancements: Misc}
+  \begin{itemize}
+    \item \texttt{MDRangePolicy::index\_type} used consistently in implementation, enables GCC auto-vectorization. Now:
+    \begin{itemize}
+      \item No narrowing type conversion happens inside the nested loops
+      \item User must ensure that the index arguments of their functor match with \texttt{MDRangePolicy::index\_type}
+    \end{itemize}
+    \vfill
+    \item Now allowing kernels requiring block size less than warp size for CUDA/HIP
+    \vfill
+    \item Support larger ranges for Kokkos algorithms
+    \begin{itemize}
+      \item Previously, algorithm's internal \texttt{RangePolicy} defaulted \texttt{index\_type} (32 bit signed for CUDA/HIP/SYCL)
+      \item Errors when using views with extent larger than \texttt{2\^{}31}
+      \item Now, internal \texttt{RangePolicy} uses 64 bit signed for all backends
+    \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{General Enhancements: Misc}
+  \begin{itemize}
+    \item \texttt{Kokkos::sort} now supports non-arithmetic value types
+    \begin{itemize}
+      \item[] Any user defined data type must define a device-compatible \texttt{operator<}
+    \end{itemize}
+    \vfill
+    \item Improved performance of \texttt{Kokkos::sort\_by\_key} when view is contiguous
+    \begin{itemize}
+      \item Raw pointers used instead of Kokkos iterators in Thrust algorithm
+      \item Up to 20\% speedup for CUDA in Kokkos' internal performance tests
+    \end{itemize}
+    \vfill
+    \item Avoid \texttt{TypeInfo} instantiation when passing labels to \texttt{parallel\_for}, \texttt{parallel\_reduce} and \texttt{parallel\_scan}
+    \begin{itemize}
+      \item[] Potential for large compile-time performance improvements for large, templated libraries
     \end{itemize}
   \end{itemize}
 \end{frame}
