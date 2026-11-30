@@ -11,14 +11,14 @@
 %==========================================================================
 
 \begin{frame}[fragile]{\texttt{DefaultMemorySpace} and \texttt{DefaultHostMemorySpace}}
-  When needing to access the default memory space, we had to type:
+  To access the default memory space, we had to type:
   \begin{itemize}
     \item \texttt{Kokkos::DefaultExecutionSpace::memory\_space}
     \item \texttt{Kokkos::DefaultHostExecutionSpace::memory\_space}
   \end{itemize}
   \vspace{1em}
   \pause
-  In 5.3, we introduce two new alias to make user code simpler:
+  In 5.3, we introduce two new aliases to make user code simpler:
   \begin{itemize}
     \item \texttt{Kokkos::DefaultMemorySpace}
     \item \texttt{Kokkos::DefaultHostMemorySpace}
@@ -26,7 +26,7 @@
 \end{frame}
 
 \begin{frame}[fragile]{\texttt{Kokkos::Single}}
-  It is common to need to execute serial code on the device when writting test or doing initialization.
+  It is common to execute serial code on the device (e.g. for debugging).
 
     \begin{code}[keywords={KOKKOS_LAMBDA,parallel_for,single,parallel_reduce}]
   Kokkos::parallel_for("Init", 1,
@@ -46,7 +46,7 @@
 \end{frame}
 
 \begin{frame}[fragile]{\texttt{Kokkos::Single}}
-  Neither \texttt{parallel\_for} nor \texttt{parallel\_reduce} are the correct tool for this
+  Neither \texttt{parallel\_for} nor \texttt{parallel\_reduce} are the correct tools for this.
 
   \begin{columns}
     \begin{column}{0.5\linewidth}
@@ -70,14 +70,14 @@
       \begin{itemize}
         \item Need to give \texttt{RangePolicy}
         \item Useless index parameter for the lambda
-        \item Strong requirements for the return type: needs an \texttt{operator+()} and a \texttt{join} function.
+        \item Strong requirements for reduction functor type: needs an \texttt{operator+()} and a \texttt{join} function.
       \end{itemize}
     \end{column}
   \end{columns}
 \end{frame}
 
 \begin{frame}[fragile]{\texttt{Kokkos::Single}}
-  New \texttt{Kokkos::single} parallel construct, which launches only a single thread
+  Introducing a new \texttt{Kokkos::single} parallel construct which launches a kernel on a single thread.
 
   \begin{columns}
     \begin{column}{0.5\linewidth}
