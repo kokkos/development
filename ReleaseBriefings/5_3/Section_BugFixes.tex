@@ -11,9 +11,9 @@
 
 \begin{frame}[fragile]{Correctness}
   \begin{itemize}
-    \item CUDA, HIP, SYCL: Respect a non-zero start index in \texttt{parallel\_scan} on a \texttt{ThreadVectorRange}
+    %% \item CUDA, HIP, SYCL: Respect a non-zero start index in \texttt{parallel\_scan} on a \texttt{ThreadVectorRange}
     \item Fix using STL-like algorithms with ranges exceeding $2^{31}$ elements on GPUs
-    \item CUDA, HIP, SYCL: Return the neutral element from \texttt{parallel\_scan} with a return value when the work range is empty
+    %% \item CUDA, HIP, SYCL: Return the neutral element from \texttt{parallel\_scan} with a return value when the work range is empty
     \item CUDA, HIP: Avoid division by zero in reductions with fewer than 32 threads per block
     \item MSVC: Fix race conditions if mixing 16-byte \texttt{atomic\_exchange} with other 16-byte atomic operations \textcolor{red}{(remove?)}
   \end{itemize}
