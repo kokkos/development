@@ -18,7 +18,7 @@
       \end{itemize}
       \item Relax semantics of atomic floating-point min/max for values comparing equal
       \begin{itemize}
-        \item Negative and positive zero are now treated as equivalent; there are now now guarantees on the sign of the result with +0 and -0 as arguments to \texttt{atomic\_fetch\_\{min,max\}}
+        \item Negative and positive zero are now treated as equivalent; There are no longer any guarantees on the sign of the result with +0 and -0 as arguments to \texttt{atomic\_fetch\_\{min,max\}}
       \end{itemize}
       \item Default label from \texttt{TypeInfo} no longer provided when empty string is explicitly passed as label to parallel dispatch operations
       \item Remove \texttt{View::specialize} trait that was tied to legacy View
