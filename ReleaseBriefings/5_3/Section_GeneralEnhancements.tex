@@ -105,25 +105,35 @@ Kokkos::pair(const std::pair<T1, T2>&) -> Kokkos::pair<T1, T2>;
 
 \begin{frame}[fragile]{General Enhancements: Misc}
   \begin{itemize}
-    \item \texttt{MDRangePolicy::index\_type} used consistently in implementation, enables GCC auto-vectorization. Now:
+    \item \texttt{MDRangePolicy::index\_type} used consistently in implementation, GCC auto-vectorization enabled
     \begin{itemize}
-      \item No narrowing type conversion happens inside the nested loops
-      \item User must ensure that the index arguments of their functor match with \texttt{MDRangePolicy::index\_type}
+      \item Now, no narrowing type conversion happens inside the nested loops
+      \item User requirements: 
+      \begin{itemize}
+        \item Index arguments of user's functor must match with \texttt{MDRangePolicy::index\_type}
+        \item Product of the extents of the iteration space must be representable by \texttt{MDRangePolicy::index\_type}
+      \end{itemize}
+      \item Issue filed in GCC Bugzilla: https://gcc.gnu.org/PR128968
     \end{itemize}
     \vfill
     \item Now allowing kernels requiring block size less than warp size for CUDA/HIP
     \vfill
-    \item Support larger ranges for Kokkos algorithms
+    \item Avoid \texttt{TypeInfo} instantiation when passing labels to \texttt{parallel\_for}, \texttt{parallel\_reduce} and \texttt{parallel\_scan}
     \begin{itemize}
-      \item Previously, algorithm's internal \texttt{RangePolicy} defaulted \texttt{index\_type} (32 bit signed for CUDA/HIP/SYCL)
-      \item Errors when using views with extent larger than \texttt{2\^{}31}
-      \item Now, internal \texttt{RangePolicy} uses 64 bit signed for all backends
+      \item[] Potential for large compile-time performance improvements for large, templated libraries
     \end{itemize}
   \end{itemize}
 \end{frame}
 
 \begin{frame}[fragile]{General Enhancements: Misc}
   \begin{itemize}
+    \item Support larger ranges for Kokkos algorithms
+    \begin{itemize}
+      \item Previously, algorithm's internal \texttt{RangePolicy} defaulted \texttt{index\_type} (32 bit signed for CUDA/HIP/SYCL)
+      \item Errors when using views with extent larger than \texttt{2\^{}31}
+      \item Now, internal \texttt{RangePolicy} uses 64 bit signed for all backends
+    \end{itemize}
+    \vfill
     \item \texttt{Kokkos::sort} now supports non-arithmetic value types
     \begin{itemize}
       \item[] Any user defined data type must define a device-compatible \texttt{operator<}
@@ -133,11 +143,6 @@ Kokkos::pair(const std::pair<T1, T2>&) -> Kokkos::pair<T1, T2>;
     \begin{itemize}
       \item Raw pointers used instead of Kokkos iterators in Thrust algorithm
       \item Up to 20\% speedup for CUDA in Kokkos' internal performance tests
-    \end{itemize}
-    \vfill
-    \item Avoid \texttt{TypeInfo} instantiation when passing labels to \texttt{parallel\_for}, \texttt{parallel\_reduce} and \texttt{parallel\_scan}
-    \begin{itemize}
-      \item[] Potential for large compile-time performance improvements for large, templated libraries
     \end{itemize}
   \end{itemize}
 \end{frame}
