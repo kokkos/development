@@ -339,9 +339,8 @@ In \textbf{5.3} we extend the idea to an additional nesting level: \texttt{threa
   \begin{columns}
     \begin{column}{0.65\linewidth}
     Example:
-      \begin{code}[keywords={KOKKOS_LAMBDA,parallel_for,TeamPolicy,TeamThreadRange,bar,AUTO,thread_handle}]
+      \begin{code}[keywords={KOKKOS_LAMBDA,parallel_for,TeamPolicy,TeamThreadRange,bar,AUTO,thread_handle,ThreadHandle}]
   using team_t = TeamPolicy<>::member_type;
-  using thread_handle_t = team_t::thread_handle;
   // NT, nt, val, dim1, dim2: defined by the caller
 
   parallel_for(TeamPolicy<>(NT, AUTO),
@@ -349,8 +348,8 @@ In \textbf{5.3} we extend the idea to an additional nesting level: \texttt{threa
       bar(team, val, dim1);
       parallel_for(
         TeamThreadRange(team, 0, nt),
-        [&](int) {
-          bar(thread_handle_t(team), val, dim2);
+        [&](ThreadHandle auto const& thread, int) {
+          bar(thread, val, dim2);
       });
   });
       \end{code}
