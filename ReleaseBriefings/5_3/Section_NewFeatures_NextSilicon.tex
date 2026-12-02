@@ -1,0 +1,46 @@
+\begin{frame}[fragile]{NextSilicon Backend}
+    \begin{columns}
+    \column{0.5\textwidth}
+
+    {\Large NextSilicon Backend}
+    \vspace{10pt}
+
+    \begin{itemize}
+        \item NextSilicon Maverick-2 accelerator
+        \begin{itemize}
+            \item Dataflow accelerator (non-von Neumann machine), dynamically reconfigurable hardware
+            \item Kernels transformed to a graph representation which is laid out spatially on the chip (``mill'')
+            \item Auxiliary RISC-V cores for unlikely control flow; scheduling is automatic based on telemetry/profiling
+            \item 100s to 1000s of thread contexts flowing through the graph simultaneously
+        \end{itemize}
+    \end{itemize}
+
+    \column{0.5\textwidth}
+        \includegraphics[width=\textwidth]{5_3/NextSilicon_Flow.png}
+        \begin{itemize}
+            \item Co-developed by NextSilicon \& SNL
+        \end{itemize}
+    \end{columns}
+
+\end{frame}
+
+\begin{frame}[fragile]{NextSilicon Backend}
+
+    \begin{itemize}
+        \item Robust enough to support some Trilinos components (including MiniEM), LAMMPS, \& SPARTA.
+        \begin{itemize}
+            \item Policies supported: \texttt{RangePolicy}, \texttt{TeamPolicy}, \texttt{MDRangePolicy}
+            \item Execution Space: \texttt{Experimental::NextSilicon}
+            \item Memory Space: \texttt{Experimental::NextSiliconSharedSpace}
+        \end{itemize}
+        \item Backend is in \texttt{Experimental} namespace
+        \begin{itemize}
+            \item Much performance work in-flight
+            \item Addressing disabled unit tests
+            \item Expect some bugs and instability between Kokkos \& toolchain
+        \end{itemize}
+        \item Requires NextSilicon Software $\ge$ 1.3.0 (Sept. 2026)
+        \item Kokkos CI testing @ SNL, nightly testing @ SNL \& NextSilicon
+    \end{itemize}
+
+\end{frame}
