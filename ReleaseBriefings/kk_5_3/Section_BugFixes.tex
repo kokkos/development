@@ -8,10 +8,8 @@
 
 \begin{frame}[fragile]{Bug Fixes}
   \begin{itemize}
-  \item Fix call to {\ttfamily KokkosBlas::scal()} in {\ttfamily KokkosBlas::gemm()} that was missing an execution space instance.
-  \item Graph Coarsening team policy uses at most {\ttfamily vector\_length\_max()} instead of hard coded values.
-  \item Householder reflector computation kernels uses math function overloaded for Sacado types.
-  \item Remove calls to {\ttfamily rand()} in favor of c++ standard library equivalent for Windows support.
-  \item In {\ttfamily KokkosSparse::SPGEMMHandle} constructor we no longer overwrite {\ttfamily SPGEMM\_DEFAULT} with host based algorithm
+  \item {\ttfamily KokkosBlas::rotg}, fix the sign of $a$ on output when $||a||=0$, used to be always positive now it is the same as $b$.
+  \item {\ttfamily KokkosBatched::\{Team,TeamVector,Serial\}GMRES} now uses a more numerically stable formula for the residual computation.
+  \item {\ttfamily KokkosGraph::Experimental::graph\_color\_distance2}, fix bug in stack allocation offset by one and read out of bound.
   \end{itemize}
 \end{frame}
