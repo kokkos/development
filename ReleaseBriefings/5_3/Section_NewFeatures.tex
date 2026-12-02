@@ -148,15 +148,15 @@ In \textbf{5.2} we introduced the self-similar \texttt{RangePolicy} by allowing 
 
   template <class ExecOrTeam>
   KOKKOS_FUNCTION double bar(
-      const ExecOrTeam& exec, const float val, const int dim) {...}
+      const ExecOrTeam& handle, const float val, const int dim) {...}
   using team_handle = TeamPolicy<>::member_type;
 
   void foo() {
     DefaultExecutionSpace exec;
-    double val = bar(exec, 1.0, 100);
+    double val = bar(exec, 1.0, 100);        //called on host
     parallel_for("bar", TeamPolicy<>(3,AUTO),
       KOKKOS_LAMBDA(const team_handle& team) {
-        double val2 = bar(team, val, 100);
+        double val2 = bar(team, val, 100);   //called on device
     });
   }
 \end{code}
@@ -168,14 +168,14 @@ Previously, you needed to \textbf{distinguish code paths}!
 \begin{code}[keywords={foo,bar,template,TeamVectorRange,is_execution_space_v,class,const,KOKKOS_FUNCTION,KOKKOS_INLINE_FUNCTION,KOKKOS_LAMBDA,void,parallel_for,Kokkos,RangePolicy}]
   template <class ExecOrTeam>
   KOKKOS_FUNCTION double bar(
-      const ExecOrTeam& exec, const float val, const int dim) {
+      const ExecOrTeam& handle, const float val, const int dim) {
     if constexpr (is_execution_space_v<ExecOrTeam>) {
-      parallel_for(RangePolicy(exec, 0, dim),
+      parallel_for(RangePolicy(handle, 0, dim),
         KOKKOS_LAMBDA(int i) {  // kernel launch
           ...
       });
     } else {
-      parallel_for(TeamVectorRange(exec, 0, dim),
+      parallel_for(TeamVectorRange(handle, 0, dim),
         [&](int i) {  // nested
           ...
       });
@@ -192,8 +192,8 @@ The self-similar \texttt{RangePolicy} allows reusing code at different nesting l
   \begin{code}[keywords={template,class,const,KOKKOS_FUNCTION,KOKKOS_LAMBDA,double,parallel_for,RangePolicy}]
   template <class ExecOrTeam>
   KOKKOS_FUNCTION double bar(
-      const ExecOrTeam& exec, const float val, const int dim) {
-    parallel_for(RangePolicy(exec, 0, dim),
+      const ExecOrTeam& handle, const float val, const int dim) {
+    parallel_for(RangePolicy(handle, 0, dim),
       KOKKOS_LAMBDA(int i) {
         ...
     });
@@ -247,7 +247,7 @@ In \textbf{5.3} we extend the idea to an additional nesting level: \texttt{threa
   parallel_for(TeamPolicy<>(NT, AUTO),
     KOKKOS_LAMBDA(const team_handle& team) {
       parallel_for(TeamThreadRange(team, 0, nt),
-        [&](int t) {
+        [&](int) {
           // Second nesting level (using ThreadVectorRange)
           bar_thread_level(team, val, dim);
       });
@@ -259,9 +259,9 @@ In \textbf{5.3} we extend the idea to an additional nesting level: \texttt{threa
 \begin{frame}[fragile]{Self-similar \texttt{RangePolicy}}
   \vspace{1em}
   In \textbf{5.3}, we extend the same pattern of reusing \texttt{RangePolicy} on thread-level.
-  \texttt{RangePolicy} is \textbf{now constructible from a \textit{thread handle}}.
+  \texttt{RangePolicy} is \textbf{now also constructible from a \textit{thread handle}}.
 
-  \begin{code}[keywords={template,class,bar,const,KOKKOS_FUNCTION,parallel_for,RangePolicy,ThreadHandle}]
+  \begin{code}[keywords={template,class,bar,const,KOKKOS_FUNCTION,KOKKOS_LAMBDA,parallel_for,RangePolicy,ThreadHandle}]
   template <class Handle>
   KOKKOS_FUNCTION double bar(
       const Handle& handle, const float val, const int dim) {
@@ -271,12 +271,35 @@ In \textbf{5.3} we extend the idea to an additional nesting level: \texttt{threa
     });
   }
 
-  bar(exec, val, dim);           // execution space (kernel launch)
-  bar(team, val, dim);           // team level
-  bar(thread_handle, val, dim);  // thread level (*NEW*)
+  bar(exec, val, dim);                   // execution space (kernel launch)
+  bar(team, val, dim);                   // team level
+  bar(thread_handle_t(team), val, dim);  // thread level (*NEW*)
   \end{code}
 
   \vspace{0.5em}
+\end{frame}
+
+\begin{frame}{Self-similar \texttt{RangePolicy}}
+
+\texttt{RangePolicy} is now constructible with three types. 
+  \begin{center}
+    \small
+    \setlength{\tabcolsep}{6pt}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{c|l|l}
+      Level & Handle & \texttt{RangePolicy(handle, \ldots)} \\\hline
+      1 & Execution space & Usual range over the space \\
+      2 & Team handle & \texttt{TeamVectorRange} \\
+      3 & Thread handle \textbf{(*NEW*)} & \texttt{ThreadVectorRange} \\
+    \end{tabular}
+  \end{center}
+
+  \begin{itemize}
+    \item \texttt{RangePolicy(exec, \ldots)}: launches a kernel over the range
+    \item \texttt{RangePolicy(team, \ldots)} splits the range over the threads and vector lanes of the team
+    \item \textbf{New: }\texttt{RangePolicy(\textbf{thread\_handle}, \ldots)} splits the range over the vector lanes of the calling team thread
+  \end{itemize}
+  Now we just need to define a \texttt{thread\_handle} (next slide).
 \end{frame}
 
 \begin{frame}[fragile]{Thread handle: \texttt{Member::thread\_handle}}
@@ -299,48 +322,23 @@ In \textbf{5.3} we extend the idea to an additional nesting level: \texttt{threa
   \end{code}
 \end{frame}
 
-\begin{frame}{One generic function at every nesting level}
-  \begin{center}
-    \small
-    \setlength{\tabcolsep}{6pt}
-    \renewcommand{\arraystretch}{1.3}
-    \begin{tabular}{c|l|l}
-      Level & Handle & \texttt{RangePolicy(handle, \ldots)} \\\hline
-      1 & Execution space & Usual range over the space \\
-      2 & Team handle & \texttt{TeamVectorRange} \\
-      3 & Thread handle \textbf{(*NEW*)} & \texttt{ThreadVectorRange} \\
-    \end{tabular}
-  \end{center}
-
-  \begin{itemize}
-    \item Execution space handle: \texttt{RangePolicy(exec, \ldots)} launches a kernel over the range
-    \item Team handle: \texttt{RangePolicy(team, \ldots)} splits the range over the threads and vector lanes of the team
-    \item \textbf{New:} \texttt{RangePolicy(thread\_handle, \ldots)} splits the range over the vector lanes of the calling team thread, like \texttt{ThreadVectorRange}
-    \item One generic function is usable at any nesting depth
-  \end{itemize}
-\end{frame}
 
 \begin{frame}[fragile]{Nested \texttt{RangePolicy} example}
   \begin{columns}
     \begin{column}{0.65\linewidth}
+    Example:
       \begin{code}[keywords={KOKKOS_LAMBDA,parallel_for,TeamPolicy,TeamThreadRange,bar,AUTO}]
   using team_t = TeamPolicy<>::member_type;
   using thread_handle_t = team_t::thread_handle;
-  // NT, nt, val, dim: defined by the caller
+  // NT, nt, val, dim1, dim2: defined by the caller
 
-  // team level
   parallel_for(TeamPolicy<>(NT, AUTO),
     KOKKOS_LAMBDA(const team_t& team) {
-      bar(team, val, dim);
-  });
-
-  // thread level
-  parallel_for(TeamPolicy<>(NT, AUTO),
-    KOKKOS_LAMBDA(const team_t& team) {
+      bar(team, val, dim1);
       parallel_for(
         TeamThreadRange(team, 0, nt),
-        [&](int t) {
-          bar(thread_handle_t(team), val, dim);
+        [&](int) {
+          bar(thread_handle_t(team), val, dim2);
       });
   });
       \end{code}
@@ -351,7 +349,7 @@ In \textbf{5.3} we extend the idea to an additional nesting level: \texttt{threa
       \end{itemize}
 
       \vspace{0.5em}
-      \alert{Currently \texttt{parallel\_for} only. Support for more APIs is in development, ETA \textbf{5.4}: \texttt{parallel\_reduce}, \texttt{parallel\_scan}, \texttt{MDRangePolicy}.}
+      \alert{Currently \texttt{parallel\_for} only. Support for more APIs is in upcoming releases.}
     \end{column}
   \end{columns}
 \end{frame}
