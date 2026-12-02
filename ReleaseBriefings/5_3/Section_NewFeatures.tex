@@ -317,7 +317,7 @@ In \textbf{5.3} we extend the idea to an additional nesting level: \texttt{threa
 \begin{frame}[fragile]{Thread handle: \texttt{Member::thread\_handle}}
   Introducing \texttt{Member::thread\_handle}. It allows \texttt{RangePolicy} to split an index range over the vector lanes of the calling team thread.
 
-  \begin{code}[keywords={using,static_assert}]
+  \begin{code}[keywords={using,static_assert,thread_handle,ThreadHandle,is_thread_handle_v}]
   //thread_handle is a member typedef
   //of the team member
   using team_t = Kokkos::TeamPolicy<>::member_type;
@@ -325,8 +325,8 @@ In \textbf{5.3} we extend the idea to an additional nesting level: \texttt{threa
   
   //Ctors and members:
   thread_handle_t th(team);  // team: a team_t
-  thread_handle_t::team_rank();
-  thread_handle_t::team_size();
+  th.team_rank();
+  th.team_size();
 
   //Concepts and traits
   Kokkos::Experimental::ThreadHandle;
@@ -339,7 +339,7 @@ In \textbf{5.3} we extend the idea to an additional nesting level: \texttt{threa
   \begin{columns}
     \begin{column}{0.65\linewidth}
     Example:
-      \begin{code}[keywords={KOKKOS_LAMBDA,parallel_for,TeamPolicy,TeamThreadRange,bar,AUTO}]
+      \begin{code}[keywords={KOKKOS_LAMBDA,parallel_for,TeamPolicy,TeamThreadRange,bar,AUTO,thread_handle}]
   using team_t = TeamPolicy<>::member_type;
   using thread_handle_t = team_t::thread_handle;
   // NT, nt, val, dim1, dim2: defined by the caller
