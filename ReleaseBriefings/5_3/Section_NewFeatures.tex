@@ -41,7 +41,7 @@
 \begin{frame}[fragile]{\texttt{Kokkos::Single}}
   It is common to execute serial code on the device (e.g. for debugging).
 
-    \begin{code}[keywords={KOKKOS_LAMBDA,parallel_for,single,parallel_reduce}]
+    \begin{code}[keywords={KOKKOS_LAMBDA,parallel_for,parallel_reduce}]
   Kokkos::parallel_for("Init", 1,
       KOKKOS_LAMBDA(int) {
           Kokkos::printf("Init\n");
@@ -63,7 +63,7 @@
 
   \begin{columns}
     \begin{column}{0.5\linewidth}
-      \begin{code}[keywords={KOKKOS_LAMBDA,parallel_for,single}]
+      \begin{code}[keywords={KOKKOS_LAMBDA,parallel_for,parallel_reduce}]
   Kokkos::parallel_for("Init", 1,
       KOKKOS_LAMBDA(int) {
           Kokkos::printf("Init\n");
@@ -94,7 +94,7 @@
 
   \begin{columns}
     \begin{column}{0.5\linewidth}
-      \begin{code}[keywords={KOKKOS_LAMBDA,parallel_for,single}]
+      \begin{code}[keywords={KOKKOS_LAMBDA,single}]
   Kokkos::single("Init",
       KOKKOS_LAMBDA() {
           Kokkos::printf("Init\n");
