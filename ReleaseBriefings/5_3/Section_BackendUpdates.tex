@@ -50,9 +50,9 @@
 
   {\Huge CUDA}
   \begin{itemize}
-    \item Add support for NVIDIA Rubin GPU architecture
-	\item Increase the grid size used for reductions with \texttt{MDRangePolicy} to improve performance
-	\item Fix response file handling of nvcc\_wrapper by removing quotes
+    \item Add support for NVIDIA Rubin GPU architecture \texttt{-DKokkos\_ARCH\_RUBIN107=ON}
+    \item Increase the grid size used for reductions with \texttt{MDRangePolicy} to improve performance
+    \item Fix response file handling of nvcc\_wrapper by removing quotes
   \end{itemize}
 
 \end{frame}
@@ -63,8 +63,8 @@
 
   {\Huge HIP}
   \begin{itemize}
-	  \item Increase the grid size used for reductions with \texttt{MDRangePolicy} to improve performance
-	  \item Add Hygon DCU architecture support (\texttt{ARCH\_HYGON\_GFX936})
+    \item Increase the grid size used for reductions with \texttt{MDRangePolicy} to improve performance
+    \item Add Hygon DCU architecture support (\texttt{-DKokkos\_ARCH\_HYGON\_GFX936=ON})
   \end{itemize}
 
 \end{frame}
@@ -117,8 +117,8 @@
   {\Huge SYCL}
   \begin{itemize}
     \item Introspect TeamPolicy kernels for maximum team size avoiding invalid choices in the dispatch heuristic
-	\item Reduce device memory footprint of team scratch pads
-	\item Add Intel Battlemage GPU architecture
+    \item Reduce device memory footprint of team scratch pads
+    \item Add Intel Battlemage GPU architecture (\texttt{-DKokkos\_ARCH\_INTEL\_BMG=ON})
   \end{itemize}
 
 \end{frame}
