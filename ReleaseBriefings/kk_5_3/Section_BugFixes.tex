@@ -1,0 +1,15 @@
+\begin{frame}[fragile]
+
+  {\Huge Bug Fixes}
+
+  \vspace{10pt}
+
+\end{frame}
+
+\begin{frame}[fragile]{Bug Fixes}
+  \begin{itemize}
+  \item {\ttfamily KokkosBlas::rotg}, fix the sign of $a$ on output when $||a||=0$, used to be always positive now it is the same as $b$.
+  \item {\ttfamily KokkosBatched::\{Team,TeamVector,Serial\}GMRES} now uses a more numerically stable formula for the residual computation.
+  \item {\ttfamily KokkosGraph::Experimental::graph\_color\_distance2}, fix bug in stack allocation offset by one and read out of bound.
+  \end{itemize}
+\end{frame}

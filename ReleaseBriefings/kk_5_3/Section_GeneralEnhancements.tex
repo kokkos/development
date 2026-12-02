@@ -1,0 +1,63 @@
+\begin{frame}[fragile]
+
+  {\Huge General Enhancements}
+
+  \vspace{10pt}
+
+\end{frame}
+
+\begin{frame}[fragile]{General Enhancements: BLAS}
+  \begin{itemize}
+  \item Calls to BLAS kernels with {\ttfamily Kokkos::CudaSpace} and {\ttfamily Kokkos::CudaUVMSpace} now use the same code path, including when using vendor libraries.
+  \item Optimization of the GEMM ($C=\beta C+\alpha A*B$) code for special input values
+    \begin{itemize}
+    \item when $\beta = 0$, use {\ttfamily Kokkos::deep\_copy} to overwrite $C$ before adding $\alpha A*B$
+    \item when $\alpha = 0$ call {\ttfamily KokkosBlas::scal} to set the value in $C$ directly
+    \end{itemize}
+  \item {\ttfamily KokkosBlas::scal} now can accept the scaling parameter as a view of rank 0
+  \end{itemize}\vspace{1em}
+\end{frame}
+
+\begin{frame}[fragile]{General Enhancements: Batched}
+  \begin{itemize}
+  \item Clean-up of the implementation of {\ttfamily KokkosBatched::\{Team,TeamVector\}Gemm} reducing code length substantially.
+  \item Add overload of {\ttfamily KokkosBatched::MagnitudeScalarType} with {\ttfamily Kokkos::Experimental::half\_t}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{General Enhancements: Sparse}
+  \begin{itemize}
+  \item {\ttfamily KokkosSparse::spgemm}, various improvements
+    \begin{itemize}
+    \item user can specify if A and B are sorted on input, thus bypassing the sort done when the underlying implementation requires sorted inputs
+    \item user can specify if C will be sorted on output, avoiding manual calls to sort the matrix
+    \item adding support for non-reuse code path with rocsparse
+    \end{itemize}
+  \item {\ttfamily KokkosSparse::sort\_crs\_matrix} now uses two less fences in its implementation!
+  \item {\ttfamily KokkosSparse::parilut} now allows to reuse sparsity patterns reducing cost when recomputing numeric values.
+  \item {\ttfamily KokkosSparse::kk\_extract\_diagonal\_blocks\_crsmatrix\_with\_rcb} now fully implemented on device skipping copies to host.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{General Enhancements: Graph}
+  \begin{itemize}
+  \item {\ttfamily KokkosGraph::Experimental::recursive\_coordinate\_bisection} now fully implemented on device skipping copies to host.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{General Enhancements: TPLs}
+  \textbf{Third Party Libraries}
+  \begin{itemize}
+  \item {\ttfamily KokkosBlas::gemm}, support added for oneMKL (SYCL) library.
+  \item {\ttfamily KokkosBlas::iamax} now supports 64bit type for the returned value using cuBLAS and rocBLAS.
+  \end{itemize}
+\end{frame}
+
+%% \begin{frame}[fragile]{Batched}
+%% \end{frame}
+
+%% \begin{frame}[fragile]{BLAS/LAPACK}
+%% \end{frame}
+
+%% \begin{frame}[fragile]{Third Party Libraries}
+%% \end{frame}

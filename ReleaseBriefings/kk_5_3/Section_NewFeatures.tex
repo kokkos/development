@@ -1,0 +1,54 @@
+\begin{frame}[fragile]
+
+  {\Huge New Features}
+
+  \vspace{10pt}
+
+\end{frame}
+
+\begin{frame}[fragile]{New Features: LAPACK}
+  Adding support for LU decomposition with the following kernels:
+  \begin{itemize}
+  \item {\ttfamily KokkosLapack::\href{https://kokkos.org/kokkos-kernels/docs/API/lapack/getrf.html}{getrf}}, in place LU factorization with pivoting
+  \end{itemize}
+  \begin{code}[keywords={getrf,getrs}]
+    template <class ExecutionSpace, class AMatrix, class IpivView, class InfoView>
+    void getrf(const ExecutionSpace& space, const AMatrix& A,
+               const IpivView& Ipiv, const InfoView& Info);
+    
+  \end{code}
+  \begin{itemize}
+  \item {\ttfamily KokkosLapack::\href{https://kokkos.org/kokkos-kernels/docs/API/lapack/getrs.html}{getrs}}, in place solve using {\ttfamily getrf} output
+  \end{itemize}
+  \begin{code}[keywords={getrf,getrs}]
+    template <class ExecutionSpace, class AMatrix, class IpivView,
+              class BMatrix, class InfoView>
+    void getrs(const ExecutionSpace& space, const char trans[], const AMatrix& A,
+               const IpivView& Ipiv, const BMatrix& B, const InfoView& Info);
+  \end{code}
+\end{frame}
+
+\begin{frame}[fragile]{New Features: Batched Dense}
+  New kernels:
+  \begin{itemize}
+  \item {\ttfamily KokkosBatched::\{Team,TeamVector,Serial\}\href{https://kokkos.org/kokkos-kernels/docs/API/batched/dense/batched_spr.html}{Spr}},\\
+    rank 1 update of a symmetric packed matrix
+  \item {\ttfamily KokkosBatched::\{Team,TeamVector,Serial\}\href{https://kokkos.org/kokkos-kernels/docs/API/batched/dense/batched_symv.html}{Symv}},\\
+    symmetric matrix-vector multiplication
+  \item {\ttfamily KokkosBatched::\{Team,TeamVector,Serial\}\href{https://kokkos.org/kokkos-kernels/docs/API/batched/dense/batched_syrk.html}{Syrk}},\\
+    rank k update of a symmetric matrix
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{New Features: Batched Dense}
+  New variants:
+  \begin{itemize}
+  \item {\ttfamily KokkosBatched::SerialApplyQ}, new overload to apply Q from the right with transpose mode added
+  \item {\ttfamily KokkosBatched::\{Team,TeamVector,Serial\}\href{https://kokkos.org/kokkos-kernels/docs/API/batched/dense/batched_nrm.html}{Nrm}}
+    \begin{itemize}
+    \item Genuine $\ell_\infty$ and $\ell_1$ are added
+    \item $||x||_\infty=\max_i \sqrt{Re(x_i)^2+Im(x_i)^2}$ and $||x||_1=\sum_i \sqrt{Re(x_i)^2+Im(x_i)^2}$
+      \item BLAS reference implementation is also available and uses a cheaper but inexact evaluation of these norms in the complex case.
+    \end{itemize}
+  \end{itemize}
+\end{frame}
