@@ -15,6 +15,7 @@
       \item Remove workaround for invalid use of View of Views that causes program hang on destruction
       \begin{itemize}
         \item This workaround was introduced in 4.4 (2 years ago)
+        \item \texttt{-DKokkos\_ENABLE\_IMPL\_VIEW\_OF\_VIEWS\_DESTRUCTOR\_PRECONDITION\_VIOLATION\_WORKAROUND=ON}
       \end{itemize}
       \item Relax semantics of atomic floating-point min/max for values comparing equal
       \begin{itemize}
@@ -31,20 +32,19 @@
       \item Code guarded by \texttt{DEPRECATED\_CODE\_4} is now removed!
       \item Deprecated AMD GPU architecture names were removed. Use the replacements:
       \begin{itemize}
-        \item \texttt{Kokkos\_ARCH\_VEGA} $\rightarrow$ Use specific architecture
         \item \texttt{Kokkos\_ARCH\_VEGA90A} $\rightarrow$ \texttt{Kokkos\_ARCH\_AMD\_GFX90A}
         \item \texttt{Kokkos\_ARCH\_VEGA908} $\rightarrow$ \texttt{Kokkos\_ARCH\_AMD\_GFX908}
         \item \texttt{Kokkos\_ARCH\_VEGA906} $\rightarrow$ \texttt{Kokkos\_ARCH\_AMD\_GFX906}
-        \item \texttt{Kokkos\_ARCH\_NAVI} $\rightarrow$ Use specific architecture
         \item \texttt{Kokkos\_ARCH\_NAVI1030} $\rightarrow$ \texttt{Kokkos\_ARCH\_AMD\_GFX1030}
         \item \texttt{Kokkos\_ARCH\_NAVI1100} $\rightarrow$ \texttt{Kokkos\_ARCH\_AMD\_GFX1100}
       \end{itemize}
-      \item Remove deprecated \texttt{KOKKOS\_OPT\_RANGE\_AGGRESSIVE\_VECTORIZATION}
+      \item Remove deprecated \texttt{KOKKOS\_OPT\_RANGE\_AGGRESSIVE\_VECTORIZATION} macro
       \begin{itemize}
         \item Use \texttt{KOKKOS\_ENABLE\_AGGRESSIVE\_VECTORIZATION} instead
+        \item Or (better) don't use it
       \end{itemize}
       \item Remove Clacc support in the OpenACC backend as it is not maintained
-      \item \texttt{MDRangePolicy} now has private members
+      \item \texttt{MDRangePolicy} member data are now private
       \begin{itemize}
         \item When \texttt{KOKKOS\_ENABLE\_DEPRECATED\_CODE\_5} is defined, all members stay public
       \end{itemize}
