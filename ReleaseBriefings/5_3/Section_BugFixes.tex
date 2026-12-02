@@ -15,7 +15,7 @@
     \item Fix using STL-like algorithms with ranges exceeding $2^{31}$ elements on GPUs
     %% \item CUDA, HIP, SYCL: Return the neutral element from \texttt{parallel\_scan} with a return value when the work range is empty
     \item CUDA, HIP: Avoid division by zero in reductions with fewer than 32 threads per block
-    \item MSVC: Fix race conditions if mixing 16-byte \texttt{atomic\_exchange} with other 16-byte atomic operations \textcolor{red}{(remove?)}
+    \item MSVC: Fix race conditions if mixing 16-byte \texttt{atomic\_exchange} with other 16-byte atomic operations
   \end{itemize}
 \end{frame}
 
@@ -27,7 +27,7 @@
     \item \textbf{Problem}: A \texttt{ThreadVectorRange} scan ignored its start index and called the lambda with indices \textbf{outside} the requested range.
     \item \textbf{Problem}: A scan over an empty range never launched a kernel, so the return value was \textbf{never written}.
   \end{itemize}
-  \begin{code}[keywords={Kokkos}]
+  \begin{code}[keywords={parallel_scan}]
     Kokkos::parallel_for(team_policy,
         KOKKOS_LAMBDA(member_type team) {
             // ran over 0..19, not 10..19
@@ -64,7 +64,7 @@
     \item Fix missing and obsolete architecture defines in the CMake configuration
     \item Fix compiling host \texttt{parallel\_reduce} into a \texttt{View} in \texttt{SharedSpace}
     \end{itemize}
-    \begin{code}[keywords={Kokkos}]
+    \begin{code}[keywords={parallel_reduce,SharedSpace}]
 Kokkos::View<double, Kokkos::SharedSpace> result("result");
 Kokkos::parallel_reduce(
     Kokkos::RangePolicy<Kokkos::DefaultHostExecutionSpace>(0, n),

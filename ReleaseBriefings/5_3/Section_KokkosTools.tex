@@ -14,7 +14,7 @@
 %Single
 
 \begin{frame}[fragile]{\texttt{Kokkos::single} and Kokkos tools}
-  \texttt{Kokkos::tools} is now aware of \texttt{Kokkos::single}:
+  Kokkos Tools is now aware of \texttt{Kokkos::single}:
       \begin{code}[keywords={KOKKOS_LAMBDA,parallel_for,single, SinglePolicy}]
 double scalar_exp;
 Kokkos::single("ReturnValue", Kokkos::SinglePolicy{},
@@ -36,6 +36,9 @@ KokkosP: Simple Kernel Timer Library Initialized (sequence is 0, version: 202610
       \end{code}
 \end{frame}
 
+\begin{frame}[fragile]{NextSilicon support}
+ Now able to recognize NextSilicon backend
+\end{frame}
 
 
 %==========================================================================
