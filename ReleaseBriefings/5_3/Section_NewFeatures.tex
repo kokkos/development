@@ -29,7 +29,6 @@
     \item \texttt{Kokkos::DefaultHostExecutionSpace::memory\_space}
   \end{itemize}
   \vspace{1em}
-  \pause
   In 5.3, we introduce two new aliases to make user code simpler:
   \begin{itemize}
     \item \texttt{Kokkos::DefaultMemorySpace}
@@ -82,7 +81,7 @@
       \begin{itemize}
         \item Need to give \texttt{RangePolicy}
         \item Useless index parameter for the lambda
-        \item Strong requirements for reduction functor type: needs an \texttt{operator+()} and a \texttt{join} function.
+        \item Strong requirements for reduction functor type: it should be default constructible, and needs an \texttt{operator+=()} and a \texttt{join} function.
       \end{itemize}
     \end{column}
   \end{columns}
