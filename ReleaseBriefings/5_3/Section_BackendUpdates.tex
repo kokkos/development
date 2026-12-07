@@ -1,0 +1,164 @@
+%==========================================================================
+
+\begin{frame}[fragile]
+
+  {\Huge Backend Updates}
+
+  \vspace{10pt}
+
+\end{frame}
+
+%==========================================================================
+
+% Examples
+
+% note: always keep the [fragile] for your frames!
+
+%\begin{frame}[fragile]{Example list}
+%  \begin{itemize}
+%      \item Item 1
+%      \item Item 2 with some \texttt{code}
+%      \begin{itemize}
+%        \item Sub-item 2.1
+%        \item Sub-item 2.2
+%      \end{itemize}
+%  \end{itemize}
+%\end{frame}
+
+%\begin{frame}[fragile]{Example code}
+%    \begin{code}[keywords={std}]
+%        #include <iostream>
+%
+%        int main() {
+%            std::cout << "hello world\n";
+%        }
+%    \end{code}
+%\end{frame}
+
+%\begin{frame}[fragile]{Example table}
+%    \begin{center}
+%        \begin{tabular}{l|l}
+%            a & b \\\hline
+%            c & d
+%        \end{tabular}
+%    \end{center}
+%\end{frame}
+
+%==========================================================================
+
+\begin{frame}[fragile]
+
+  {\Huge CUDA}
+  \begin{itemize}
+    \item Add support for NVIDIA Rubin GPU architecture \texttt{-DKokkos\_ARCH\_RUBIN107=ON}
+    \item Increase the grid size used for reductions with \texttt{MDRangePolicy} to improve performance
+    \item Fix response file handling of nvcc\_wrapper by removing quotes
+  \end{itemize}
+
+\end{frame}
+
+%==========================================================================
+
+\begin{frame}[fragile]
+
+  {\Huge HIP}
+  \begin{itemize}
+    \item Increase the grid size used for reductions with \texttt{MDRangePolicy} to improve performance
+    \item Add Hygon DCU architecture support (\texttt{-DKokkos\_ARCH\_HYGON\_GFX936=ON})
+  \end{itemize}
+
+\end{frame}
+
+%==========================================================================
+
+\begin{frame}[fragile]{MDRangePolicy reductions}
+  Larger reduction grid on CUDA and HIP cuts run time by 22 -- 65 \% for small kernel
+  \begin{code}[keywords={parallel_reduce, KOKKOS_LAMBDA}]
+    double sum;
+    Kokkos::parallel_reduce(md_policy,
+      KOKKOS_LAMBDA(int i, int j, double& res) {
+        res += view_a(i, j);
+      }, sum);
+  \end{code}
+
+  \vspace{5pt}
+  Benchmark results with CUDA 12.8 and HIP 7.2
+  \vspace{5pt}
+  \begin{columns}[T]
+    \newcommand{\gain}[1]{$-#1$\,\%}
+    \renewcommand{\arraystretch}{1.15}
+    \column{0.55\textwidth}
+      \begin{tabular}{|l|c|c|c|}
+        \hline
+        Dim (\texttt{fp64}) & \textbf{H100} & \textbf{MI300A} & \textbf{MI250X} \\
+        \hline
+        1D $16384^{2}$ & \gain{65} & \gain{55} & \gain{35} \\
+        2D $16384^{2}$ & \gain{48} & \gain{61} & \gain{44} \\
+        3D $640^{3}$   & \gain{47} & \gain{56} & \gain{22} \\
+        \hline
+      \end{tabular}
+    \column{0.45\textwidth}
+      \begin{tabular}{|l|c|}
+        \hline
+        GPU & Geo.\ mean (\texttt{fp32}, \texttt{fp64}) \\
+        \hline
+        \textbf{H100}   & \gain{57} \textcolor{SandiaGray}{($\sim 2.3\times$)} \\
+        \textbf{MI300A} & \gain{63} \textcolor{SandiaGray}{($\sim 2.7\times$)} \\
+        \textbf{MI250X} & \gain{45} \textcolor{SandiaGray}{($\sim 1.8\times$)} \\
+        \hline
+      \end{tabular}
+  \end{columns}
+\end{frame}
+
+%==========================================================================
+
+\begin{frame}[fragile]
+
+  {\Huge SYCL}
+  \begin{itemize}
+    \item Introspect TeamPolicy kernels for maximum team size avoiding invalid choices in the dispatch heuristic
+    \item Reduce device memory footprint of team scratch pads
+    \item Add Intel Battlemage GPU architecture (\texttt{-DKokkos\_ARCH\_INTEL\_BMG=ON})
+  \end{itemize}
+
+\end{frame}
+
+%==========================================================================
+
+%\begin{frame}[fragile]
+
+%  {\Huge OpenACC}
+%  \begin{itemize}
+%    \item Remove the Clacc compiler and AMD GPU support
+%  \end{itemize}
+
+%\end{frame}
+
+%==========================================================================
+
+\begin{frame}[fragile]
+
+  {\Huge HPX}
+  \begin{itemize}
+	  \item Fix default instance destruction in \texttt{Kokkos::finalize} to prevent memory leaks
+  \end{itemize}
+
+\end{frame}
+
+%==========================================================================
+
+%\begin{frame}[fragile]
+
+%  {\Huge OpenMP}
+%  \begin{itemize}
+%    \item Obtain auto-vectorization in GCC via the following steps:
+%    \begin{itemize}
+%      \item Set \texttt{MDRangePolicy::index\_type} to be a signed integer type (this is the case by default)
+%      \item Choose user defined kernel's index arguments to be the same type
+%    \end{itemize}
+%    \item Issue filed in GCC Bugzilla
+%  \end{itemize}
+
+%\end{frame}
+
+%==========================================================================

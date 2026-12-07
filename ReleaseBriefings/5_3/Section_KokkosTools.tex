@@ -1,0 +1,80 @@
+%==========================================================================
+
+\begin{frame}[fragile]
+
+  {\Huge Kokkos Tools 5.3}
+
+  \vspace{15pt}
+
+\end{frame}
+
+
+%==========================================================================
+
+%Single
+
+\begin{frame}[fragile]{\texttt{Kokkos::single} and Kokkos tools}
+  Kokkos Tools is now aware of \texttt{Kokkos::single}:
+      \begin{code}[keywords={KOKKOS_LAMBDA,parallel_for,single, SinglePolicy}]
+double scalar_exp;
+Kokkos::single("ReturnValue", Kokkos::SinglePolicy{},
+  KOKKOS_LAMBDA (double& res) {
+    res = Kokkos::exp(2.0);
+}, scalar_exp);
+      \end{code}
+
+      \vspace{1em}
+
+      Output of simple timer:
+      \begin{code}
+KokkosP: Simple Kernel Timer Library Initialized (sequence is 0, version: 20261022)
+
+(Type)   Total Time, Call Count, Avg. Time per Call, %Total Time in Kernels, %Total Program Time
+-------------------------------------------------------------------------
+- ReturnValue
+ (Single)  0.000011 1 0.000011 92.000000 11.645570
+      \end{code}
+\end{frame}
+
+\begin{frame}[fragile]{NextSilicon support}
+ Now able to recognize NextSilicon backend
+\end{frame}
+
+
+%==========================================================================
+
+% Examples
+
+% note: always keep the [fragile] for your frames!
+
+%\begin{frame}[fragile]{Example list}
+%  \begin{itemize}
+%      \item Item 1
+%      \item Item 2 with some \texttt{code}
+%      \begin{itemize}
+%        \item Sub-item 2.1
+%        \item Sub-item 2.2
+%      \end{itemize}
+%  \end{itemize}
+%\end{frame}
+
+%\begin{frame}[fragile]{Example code}
+%    \begin{code}[keywords={std}]
+%        #include <iostream>
+%
+%        int main() {
+%            std::cout << "hello world\n";
+%        }
+%    \end{code}
+%\end{frame}
+
+%\begin{frame}[fragile]{Example table}
+%    \begin{center}
+%        \begin{tabular}{l|l}
+%            a & b \\\hline
+%            c & d
+%        \end{tabular}
+%    \end{center}
+%\end{frame}
+
+%==========================================================================

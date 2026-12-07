@@ -1,0 +1,288 @@
+%==========================================================================
+
+\begin{frame}[fragile]
+
+  {\Huge Feature highlights}
+
+  \vspace{15pt}
+
+  \textbf{Content:}
+  \begin{itemize}
+    \item NextSilicon backend (\texttt{Experimental::NextSilicon})
+    \item \texttt{DefaultMemorySpace} and \texttt{DefaultHostMemorySpace}
+    \item \texttt{Kokkos::single} and \texttt{Kokkos::SinglePolicy}
+    \item Self-similar \texttt{RangePolicy} with \texttt{Member::thread\_handle}
+  \end{itemize}
+
+\end{frame}
+
+%==========================================================================
+
+\input{5_3/Section_NewFeatures_NextSilicon.tex}
+
+%==========================================================================
+
+\begin{frame}[fragile]{\texttt{DefaultMemorySpace} and \texttt{DefaultHostMemorySpace}}
+  To access the default memory space, we had to type:
+  \begin{itemize}
+    \item \texttt{Kokkos::DefaultExecutionSpace::memory\_space}
+    \item \texttt{Kokkos::DefaultHostExecutionSpace::memory\_space}
+  \end{itemize}
+  \vspace{1em}
+  In 5.3, we introduce two new aliases to make user code simpler:
+  \begin{itemize}
+    \item \texttt{Kokkos::DefaultMemorySpace}
+    \item \texttt{Kokkos::DefaultHostMemorySpace}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{\texttt{Kokkos::Single}}
+  It is common to execute serial code on the device (e.g. for debugging).
+
+    \begin{code}[keywords={KOKKOS_LAMBDA,parallel_for,parallel_reduce}]
+  Kokkos::parallel_for("Init", 1,
+      KOKKOS_LAMBDA(int) {
+          Kokkos::printf("Init\n");
+      }
+  );
+
+  bool test_result;
+  Kokkos::parallel_reduce("Run test", 1,
+       KOKKOS_LAMBDA(int, bool &res) {
+          res = run_test();
+      },
+      test_result
+  );
+    \end{code}
+\end{frame}
+
+\begin{frame}[fragile]{\texttt{Kokkos::Single}}
+  Neither \texttt{parallel\_for} nor \texttt{parallel\_reduce} are the correct tools for this.
+
+  \begin{columns}
+    \begin{column}{0.5\linewidth}
+      \begin{code}[keywords={KOKKOS_LAMBDA,parallel_for,parallel_reduce}]
+  Kokkos::parallel_for("Init", 1,
+      KOKKOS_LAMBDA(int) {
+          Kokkos::printf("Init\n");
+      }
+  );
+
+  bool test_result;
+  Kokkos::parallel_reduce("Run test", 1,
+      KOKKOS_LAMBDA(int, bool &res) {
+          res = run_test();
+      },
+      test_result
+  );
+      \end{code}
+    \end{column}
+    \begin{column}{0.5\linewidth}
+      \begin{itemize}
+        \item Need to give \texttt{RangePolicy}
+        \item Useless index parameter for the lambda
+        \item Strong requirements for reduction functor type: it should be default constructible, and needs an \texttt{operator+=()} and a \texttt{join} function.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{\texttt{Kokkos::Single}}
+  Introducing a new \texttt{Kokkos::single} parallel construct which launches a kernel on a single thread.
+
+  \begin{columns}
+    \begin{column}{0.5\linewidth}
+      \begin{code}[keywords={KOKKOS_LAMBDA,single}]
+  Kokkos::single("Init",
+      KOKKOS_LAMBDA() {
+          Kokkos::printf("Init\n");
+      }
+  );
+
+  bool test_result;
+  Kokkos::single("Run test",
+      KOKKOS_LAMBDA(bool &res) {
+          res = run_test();
+      },
+      test_result
+  );
+      \end{code}
+    \end{column}
+    \begin{column}{0.5\linewidth}
+      \begin{itemize}
+        \item Implicit (0,1) range
+        \item No index parameter for the lambda
+        \item Only requirement for the return type is that it should be default constructible
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{\texttt{Kokkos::SinglePolicy}}
+  \begin{columns}
+    \begin{column}{0.6\linewidth}
+      \begin{code}[keywords={KOKKOS_LAMBDA,parallel_for,single, SinglePolicy}]
+  Kokkos::single("Init",
+    Kokkos::SinglePolicy<
+        Kokkos::DefaultHostExecutionSpace>(),
+    KOKKOS_LAMBDA() {
+        Kokkos::printf("Init\n");
+    }
+  );
+
+  Kokkos::DefaultHostExecutionSpace exec_space;
+  Kokkos::single("Init",
+    Kokkos::SinglePolicy(exec_space),
+    KOKKOS_LAMBDA() {
+        Kokkos::printf("Init\n");
+    }
+  );
+      \end{code}
+    \end{column}
+    \begin{column}{0.4\linewidth}
+      \begin{itemize}
+        \item \texttt{Kokkos::single} can take a policy explicitly
+        \item Only available policy is \texttt{Kokkos::SinglePolicy}
+        \item Can be used to specify execution space or WorkTag
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%==========================================================================
+
+
+
+\begin{frame}[fragile]{Self-similar \texttt{RangePolicy}}
+  \vspace{1em}
+  \texttt{RangePolicy} is \textbf{now also constructible from a \textit{thread handle}}.
+
+  \begin{code}[keywords={template,class,bar,const,KOKKOS_FUNCTION,KOKKOS_LAMBDA,parallel_for,RangePolicy,ThreadHandle}]
+  template <class Handle>
+  KOKKOS_FUNCTION double bar(
+      const Handle& handle, const float val, const int dim) {
+    parallel_for(RangePolicy(handle, 0, dim),
+      KOKKOS_LAMBDA(int i) {
+        ...
+    });
+  }
+
+  bar(exec, val, dim);                   // execution space (kernel launch)
+  bar(team, val, dim);                   // team level
+  bar(thread_handle_t(team), val, dim);  // thread level (*NEW*)
+  \end{code}
+
+  \vspace{0.5em}
+\end{frame}
+
+\begin{frame}{Self-similar \texttt{RangePolicy}}
+
+\texttt{RangePolicy} is now constructible with three types. 
+  \begin{center}
+    \small
+    \setlength{\tabcolsep}{6pt}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{c|l|l}
+      Level & Handle & \texttt{RangePolicy(handle, \ldots)} \\\hline
+      1 & Execution space & Usual range over the space \\
+      2 & Team handle & \texttt{TeamVectorRange} \\
+      3 & Thread handle \textbf{(*NEW*)} & \texttt{ThreadVectorRange} \\
+    \end{tabular}
+  \end{center}
+
+  \begin{itemize}
+    \item \texttt{RangePolicy(exec, \ldots)}: launches a kernel over the range
+    \item \texttt{RangePolicy(team, \ldots)} splits the range over the threads and vector lanes of the team
+    \item \textbf{New: }\texttt{RangePolicy(\textbf{thread\_handle}, \ldots)} splits the range over the vector lanes of the calling team thread
+  \end{itemize}
+  Now we just need to define a \texttt{thread\_handle} (next slide).
+\end{frame}
+
+\begin{frame}[fragile]{Thread handle: \texttt{Member::thread\_handle}}
+  Introducing \texttt{Member::thread\_handle}. It allows \texttt{RangePolicy} to split an index range over the vector lanes of the calling team thread.
+
+  \begin{code}[keywords={using,static_assert,thread_handle,ThreadHandle,is_thread_handle_v}]
+  //thread_handle is a member typedef
+  //of the team member
+  using team_t = Kokkos::TeamPolicy<>::member_type;
+  using thread_handle_t = team_t::thread_handle;
+  
+  //Ctors and members:
+  thread_handle_t th(team);  // team: a team_t
+  th.team_rank();
+  th.team_size();
+
+  //Concepts and traits
+  Kokkos::Experimental::ThreadHandle;
+  Kokkos::Experimental::is_thread_handle_v<T>;
+  \end{code}
+\end{frame}
+
+
+\begin{frame}[fragile]{Nested \texttt{RangePolicy} example}
+  \begin{columns}
+    \begin{column}{0.65\linewidth}
+    Example:
+      \begin{code}[keywords={KOKKOS_LAMBDA,parallel_for,TeamPolicy,TeamThreadRange,bar,AUTO,thread_handle,ThreadHandle}]
+  using team_t = TeamPolicy<>::member_type;
+  // NT, nt, val, dim1, dim2: defined by the caller
+
+  parallel_for(TeamPolicy<>(NT, AUTO),
+    KOKKOS_LAMBDA(const team_t& team) {
+      bar(team, val, dim1);
+      parallel_for(
+        TeamThreadRange(team, 0, nt),
+        [&](ThreadHandle auto const& thread, int) {
+          bar(thread, val, dim2);
+      });
+  });
+      \end{code}
+    \end{column}
+    \begin{column}{0.35\linewidth}
+      \begin{itemize}
+        \item One generic \texttt{bar} for team and thread level
+        \item A functor given to \texttt{TeamThreadRange} loop can take a \texttt{ThreadHandle}    
+      \end{itemize}
+    \end{column}
+  \end{columns}
+
+\vspace{0.25em}  
+\alert{Currently \texttt{parallel\_for} only. Support for more APIs is in upcoming releases.}
+\end{frame}
+
+
+% Examples
+
+% note: always keep the [fragile] for your frames!
+
+%\begin{frame}[fragile]{Example list}
+%  \begin{itemize}
+%      \item Item 1
+%      \item Item 2 with some \texttt{code}
+%      \begin{itemize}
+%        \item Sub-item 2.1
+%        \item Sub-item 2.2
+%      \end{itemize}
+%  \end{itemize}
+%\end{frame}
+
+%\begin{frame}[fragile]{Example code}
+%    \begin{code}[keywords={std}]
+%        #include <iostream>
+%
+%        int main() {
+%            std::cout << "hello world\n";
+%        }
+%    \end{code}
+%\end{frame}
+
+%\begin{frame}[fragile]{Example table}
+%    \begin{center}
+%        \begin{tabular}{l|l}
+%            a & b \\\hline
+%            c & d
+%        \end{tabular}
+%    \end{center}
+%\end{frame}
+
+%==========================================================================
