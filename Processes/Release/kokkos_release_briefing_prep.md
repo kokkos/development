@@ -1,6 +1,7 @@
 # Kokkos EcoSystem Release Briefing Preparation
 
 ## List of previous release managers
+- 5.3 Adrien Taberner
 - 5.2 Nicolas Morales
 - 5.1 Seyong Lee
 - 5.0 Trévis Morvany
@@ -62,6 +63,7 @@ Normally, a draft of the changelog specific for this version already exists as a
 You will need this changelog as a base to track the progress of the release materials.
 Don't spend too much time on wording, this can be finalized when the PR to merge the information from the issue into the changelog gets created.
 Create a PR for the RC to update the changelog and track down any missing contributions to the changelog. Delegate feature/bugfix authors of missing or unclear entries to make suggested changes to the PR to update the changelog.
+Some PRs may be listed in the wrong section of the changelog. Check with the contributor and move them to the correct section.
 
 When going through the changelog, it will become apparent that a lot of changes are missing documentation. Track the corresponding people down and get them to open a PR for that. Don't shy away from haunting them and assigning people to review these PRs in the dev-meeting. The documentation repo has a `Required for upcoming release` to track these.
 
@@ -138,6 +140,8 @@ Here is an example of announcement:
 
 You may also look at previous announcements to get the inspiration.
 
+Ask one contact per institution to advertise the release briefing internally.
+
 ## Step 9: Build a final draft of the release briefing document
 
 A (business) day or two before the briefing, build the release briefing document.  (Realistically, folks will be making changes almost until the point of presentation.)  It should look correct.  Finalize commitments for presenting the various sections.
@@ -152,7 +156,7 @@ Keep note of the number of attendants.
 
 ## Step 11: Save off the materials
 
-Save off the materials.  The pdf should be checked into the public [kokkos-tutorials/Other/ReleaseBriefings](https://github.com/kokkos/kokkos-tutorials/tree/main/Other/ReleaseBriefings) repo.
+Save off the materials. Commit the Latex source of the slides to the `kokkos/development` repository. Push the PDF to the  `release_briefings_slides` branch of the [kokkos/development](https://github.com/kokkos/development/tree/release_briefings_slides) repository.
 
 Get the Zoom recording and save it somewhere.  Note: we have yet to pick a place for the recordings; we don't want to check it in to existing repos because it is a large blob as far as git is concerned. If the zoom was created with the Linux foundation, the recording can be downloaded via the [linux foundation calendar](https://urldefense.us/v2/url?u=https-3A__zoom-2Dlfx.platform.linuxfoundation.org_meetings_hpsf-3Fview-3Dweek&d=DwMFaQ&c=v4IIwRuZAmwupIjowmMWUmLasxPEgYsgNI-O7C4ViYc&r=WGe2_ptLNaZKDnfy2xFWlAJCKKUyq-m2fLnB090n2Uw&m=LziP6tkdK7ynxt5vmRBAfu-sjt4l-ZLUBGXfBletsJ72Te_0ynKtA0gTFVK8jzrL&s=SCKvii2V2LFmWjL01t4LvtkOdTh5C6hIFVPp_XaRboc&e=). Ask Tom Slanda (tslanda@linuxfoundation.org) to upload the recording on youtube.
 
