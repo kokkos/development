@@ -1,6 +1,7 @@
 # Kokkos EcoSystem Release Briefing Preparation
 
 ## List of previous release managers
+- 5.3 Adrien Taberner
 - 5.2 Nicolas Morales
 - 5.1 Seyong Lee
 - 5.0 Trévis Morvany
@@ -20,12 +21,13 @@
 - [Step 5](#step-5-assign-technical-preparation-from-changelogmd): Assign technical preparation from CHANGELOG.md
 - [Step 6](#step-6-follow-up-with-people): Follow up with people
 - [Step 7](#step-7-have-zoom-room-created): Have Zoom room created
-- [Step 8](#step-8-have-the-announcement-sent-out): Have the announcement sent out
-- [Step 9](#step-9-build-a-final-draft-of-the-release-briefing-document): Build a final draft of the release briefing document
-- [Step 10](#step-10-have-the-briefing): Have the briefing
-- [Step 11](#step-11-save-off-the-materials): Save off the materials
-- [Step 12](#step-12-update-the-documentation): Update the documentation
-- [Step 13](#step-13-update-this-document): Update this document
+- [Step 8](#step-8-create-the-release-page-on-the-kokkos-website): Create the release page on the Kokkos website
+- [Step 9](#step-9-have-the-announcement-sent-out): Have the announcement sent out
+- [Step 10](#step-10-build-a-final-draft-of-the-release-briefing-document): Build a final draft of the release briefing document
+- [Step 11](#step-11-have-the-briefing): Have the briefing
+- [Step 12](#step-12-save-off-the-materials): Save off the materials
+- [Step 13](#step-13-update-the-documentation): Update the documentation
+- [Step 14](#step-14-update-this-document): Update this document
 
 > [!NOTE]
 > The release briefing manager is responsible for these steps getting done, but does not necessarily have to do the work themselves. Delegation is fine. Delegation is good.
@@ -62,6 +64,7 @@ Normally, a draft of the changelog specific for this version already exists as a
 You will need this changelog as a base to track the progress of the release materials.
 Don't spend too much time on wording, this can be finalized when the PR to merge the information from the issue into the changelog gets created.
 Create a PR for the RC to update the changelog and track down any missing contributions to the changelog. Delegate feature/bugfix authors of missing or unclear entries to make suggested changes to the PR to update the changelog.
+Some PRs may be listed in the wrong section of the changelog. Check with the contributor and move them to the correct section.
 
 When going through the changelog, it will become apparent that a lot of changes are missing documentation. Track the corresponding people down and get them to open a PR for that. Don't shy away from haunting them and assigning people to review these PRs in the dev-meeting. The documentation repo has a `Required for upcoming release` to track these.
 
@@ -115,53 +118,78 @@ Once you know the date and time, have the folks at the Linux Foundation create a
 
 Test out the Zoom room!  Make sure it meets all the requirements above.
 
-## Step 8: Have the announcement sent out
+## Step 8: Create the release page on the Kokkos website
 
-Have the announcement sent out.  It should include the date, time, timezone, Zoom room link and a list of major topics.  Coordinate with other Kokkos team members to have the announcement sent out to their various organizations. A message on the "general" Slack channel sould also be sent, and a reminder should be sent one week or so before the meeting. You should also make sure that [the website](https://kokkos.org/community/release-briefings/) is updated with a link to the announcement.
+Add a new page for the release and list it under the *Upcoming* sections of the [community/release-briefings](https://kokkos.org/community/release-briefings/) pages of the Kokkos website.
+The page should include: the agenda, the key changes of the release and a registration link.
+For inspiration, see the [Rlease 5.3](https://kokkos.org/community/release-briefings/2026-12-03-kokkos-5-3-release-briefing)
+Find an image, or use the default one, as the thumbnail for the release card on the Kokkos home page.
+This page will be the reference for all other announcements (mailing lists, Slack, ...).
 
-Here is an example of announcement:
+## Step 9: Have the announcement sent out
 
-> The Kokkos Team is inviting you to the Kokkos #version# release briefing. The briefing will be held online on the #date, time, timezone# and cover updates on the Kokkos community and changes in Kokkos from #previous version#.
->
-> The full change log can be found at https://github.com/kokkos/kokkos/blob/#version#/CHANGELOG.md##version#
->
-> Meeting link: #link#
->
-> Community Updates:
->
-> - #important news of the Kokkos community, if any#
->
-> Kokkos Core Changes:
->
-> - #list of key features#
-> - And more...
+Have the announcement sent out. It should include the date, time, timezone, Zoom room link, a list of major topics and the link to the release page on kokkos.org. Coordinate with other Kokkos team members to have the announcement sent out to their various organizations. You may also look at previous announcements to get the inspiration.
 
-You may also look at previous announcements to get the inspiration.
+Here is an example announcement for the HPSF mailing list:
 
-## Step 9: Build a final draft of the release briefing document
+> Hi all,
+>
+> The Kokkos Team is inviting you to the Kokkos #version# release briefing.
+>
+> When: #date, time, timezone#
+>
+> Where: online. Registration and the calendar invite are on the briefing page:
+> #link_to_kokkos_org#
+>
+> We will start with community announcements, including #community_event#. We will then go through the changes in Kokkos Core, Kokkos Kernels and Kokkos Tools since #previous_version#, followed by questions and discussion.
+>
+> Some highlights:
+> - Kokkos Core: #core_key_changes#
+> - Kokkos Kernels: #kernels_key_changes#
+> - Kokkos Tools: #tools_key_changes#
+>
+> The briefing page has the full agenda and links to the changelogs. Slides and a recording will be posted there after the briefing.
+>
+> We hope to see you there.
+>
+> The Kokkos Team
+
+A message on the "general" Slack channel sould also be sent, and a reminder should be sent one week or so before the meeting.
+
+Here is an example Slack announcement
+
+> Hi @channel
+>
+> 🚀 Kokkos #version# is out! We tagged Kokkos Core, Kokkos Kernels and Kokkos Tools #version# this morning.
+>
+> 📅 Save the date: the Kokkos #version# Release Briefing is on #date, time, timezone# (#duration#, online). We’ll cover the changes since #previous_version# and share community news, including #community_event#.
+>
+> Agenda, changelog links and registration (you get a calendar invite): #link_to_kokkos_org#
+
+## Step 10: Build a final draft of the release briefing document
 
 A (business) day or two before the briefing, build the release briefing document.  (Realistically, folks will be making changes almost until the point of presentation.)  It should look correct.  Finalize commitments for presenting the various sections.
 
-## Step 10: Have the briefing
+## Step 11: Have the briefing
 
 Send a message on Slack to remind people that the briefing will start soon.
 
 Have the briefing.  Make sure that someone has turned on recording and turned on captions.
 
-Keep note of the number of attendants.
+Keep note of the number of attendees.
 
-## Step 11: Save off the materials
+## Step 12: Save off the materials
 
-Save off the materials.  The pdf should be checked into the public [kokkos-tutorials/Other/ReleaseBriefings](https://github.com/kokkos/kokkos-tutorials/tree/main/Other/ReleaseBriefings) repo.
+Save off the materials. Commit the Latex source of the slides to the `kokkos/development` repository. Push the PDF to the  `release_briefings_slides` branch of the [kokkos/development](https://github.com/kokkos/development/tree/release_briefings_slides) repository.
 
 Get the Zoom recording and save it somewhere.  Note: we have yet to pick a place for the recordings; we don't want to check it in to existing repos because it is a large blob as far as git is concerned. If the zoom was created with the Linux foundation, the recording can be downloaded via the [linux foundation calendar](https://urldefense.us/v2/url?u=https-3A__zoom-2Dlfx.platform.linuxfoundation.org_meetings_hpsf-3Fview-3Dweek&d=DwMFaQ&c=v4IIwRuZAmwupIjowmMWUmLasxPEgYsgNI-O7C4ViYc&r=WGe2_ptLNaZKDnfy2xFWlAJCKKUyq-m2fLnB090n2Uw&m=LziP6tkdK7ynxt5vmRBAfu-sjt4l-ZLUBGXfBletsJ72Te_0ynKtA0gTFVK8jzrL&s=SCKvii2V2LFmWjL01t4LvtkOdTh5C6hIFVPp_XaRboc&e=). Ask Tom Slanda (tslanda@linuxfoundation.org) to upload the recording on youtube.
 
 Make sure that [the "Release Briefings" section](https://kokkos.org/community/release-briefings/) of the website is updated with links to the slides and the video recording.
 
-## Step 12: Update the documentation
+## Step 13: Update the documentation
 
-Sync the deprecation section in the documentation with the deprecation section in the changelog. Defer to contributers for input
+Sync the deprecation section in the documentation with the deprecation section in the changelog. Defer to contributors for input
 
-## Step 13: Update this document
+## Step 14: Update this document
 
 Update this document!  Refining the release briefing process is always a work in progress, and now is the best time to update it, before the details are forgotten.
